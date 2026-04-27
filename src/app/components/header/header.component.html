@@ -1,0 +1,39 @@
+<header class="header">
+  <div class="search-wrap">
+    <span class="material-icons-round si">search</span>
+    <input type="text" placeholder="Search files, tags, people…" [(ngModel)]="searchQ" />
+    <kbd>⌘K</kbd>
+  </div>
+
+  <div class="hdr-actions">
+    <button class="hdr-btn" title="New folder">
+      <span class="material-icons-round">create_new_folder</span>
+    </button>
+
+    <div class="notif-wrap">
+      <button class="hdr-btn" (click)="showNotif.set(!showNotif())">
+        <span class="material-icons-round">notifications</span>
+        <span class="dot" *ngIf="unread > 0">{{ unread }}</span>
+      </button>
+
+      <div class="notif-panel" *ngIf="showNotif()">
+        <div class="notif-hdr">
+          <h3>Notifications</h3>
+          <button (click)="markAllRead()">Mark all read</button>
+        </div>
+        <div *ngFor="let n of notifs" class="notif-item" [class.unread]="!n.read">
+          <div class="notif-icon"><span class="material-icons-round">{{ n.icon }}</span></div>
+          <div class="notif-body">
+            <p>{{ n.msg }}</p>
+            <span>{{ n.time }}</span>
+          </div>
+          <div class="unread-pip" *ngIf="!n.read"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="avatar" title="Alex Johnson">AJ</div>
+  </div>
+</header>

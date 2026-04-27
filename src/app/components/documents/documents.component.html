@@ -1,0 +1,174 @@
+<div class="documents-page">
+  <div class="page-head">
+    <div>
+      <h1 class="page-title">{{ pageTitle }}</h1>
+      <p class="page-sub">{{ filteredDocs.length }} document{{ filteredDocs.length !== 1 ? 's' : '' }}</p>
+    </div>
+    <div class="head-right">
+      <div class="search-inline">
+        <span class="material-icons-round">search</span>
+        <input [value]="searchQ()" (input)="searchQ.set($any($event.target).value)" placeholder="Search…" />
+      </div>
+      <select [value]="sortBy()" (change)="sortBy.set($any($event.target).value)" class="sort-select">
+        <option value="date">Sort: Date</option>
+        <option value="name">Sort: Name</option>
+        <option value="size">Sort: Size</option>
+      </select>
+      <div class="view-toggle">
+        <button [class.active]="viewMode()==='list'" (click)="viewMode.set('list')" title="List view">
+          <span class="material-icons-round">view_list</span>
+        </button>
+        <button [class.active]="viewMode()==='grid'" (click)="viewMode.set('grid')" title="Grid view">
+          <span class="material-icons-round">grid_view</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="docs-layout" [class.with-preview]="selectedDoc">
+
+    <!-- List View -->
+    <div class="docs-content" *ngIf="viewMode() === 'list'">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="col-name">Name</th>
+              <th class="col-owner">Owner</th>
+              <th class="col-cat">Category</th>
+              <th class="col-size">Size</th>
+              <th class="col-date">Modified</th>
+              <th class="col-status">Status</th>
+              <th class="col-actions"></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let doc of filteredDocs; let i = index"
+                [class.selected]="selectedId() === doc.id"
+                (click)="selectDoc(doc.id)"
+                [style.animation-delay]="(i * 0.04) + 's'">
+              <td class="col-name">
+                <div class="name-cell">
+                  <div class="file-icon-sm" [style.background]="getTypeInfo(doc.type).bg">
+                    <span class="material-icons-round" [style.color]="getTypeInfo(doc.type).color">
+                      {{ getTypeInfo(doc.type).icon }}
+                    </span>
+                  </div>
+                  <span class="fname">{{ doc.name }}</span>
+                  <span class="shared-pip" *ngIf="doc.shared" title="Shared">
+                    <span class="material-icons-round">group</span>
+                  </span>
+                </div>
+              </td>
+              <td class="col-owner">{{ doc.owner }}</td>
+              <td class="col-cat">
+                <span class="cat-tag">{{ doc.category }}</span>
+              </td>
+              <td class="col-size">{{ doc.size }}</td>
+              <td class="col-date">{{ doc.modified }}</td>
+              <td class="col-status">
+                <span class="status-badge" [class]="doc.status">{{ doc.status }}</span>
+              </td>
+              <td class="col-actions" (click)="$event.stopPropagation()">
+                <button class="tbl-btn star" [class.active]="doc.starred" (click)="toggleStar(doc, $event)" title="Star">
+                  <span class="material-icons-round">{{ doc.starred ? 'star' : 'star_border' }}</span>
+                </button>
+                <button class="tbl-btn" title="Download">
+                  <span class="material-icons-round">download</span>
+                </button>
+                <button class="tbl-btn" title="Share">
+                  <span class="material-icons-round">share</span>
+                </button>
+                <button class="tbl-btn del" (click)="deleteDoc(doc, $event)" title="Delete">
+                  <span class="material-icons-round">delete_outline</span>
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="empty-state" *ngIf="filteredDocs.length === 0">
+          <span class="material-icons-round">folder_open</span>
+          <p>No documents found</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Grid View -->
+    <div class="docs-content grid-view" *ngIf="viewMode() === 'grid'">
+      <div class="grid-wrap">
+        <div *ngFor="let doc of filteredDocs; let i = index"
+             class="grid-card"
+             [class.selected]="selectedId() === doc.id"
+             (click)="selectDoc(doc.id)"
+             [style.animation-delay]="(i * 0.05) + 's'">
+          <div class="grid-card-top">
+            <div class="file-icon-lg" [style.background]="getTypeInfo(doc.type).bg">
+              <span class="material-icons-round" [style.color]="getTypeInfo(doc.type).color">
+                {{ getTypeInfo(doc.type).icon }}
+              </span>
+            </div>
+            <div class="gc-actions">
+              <button class="tbl-btn star" [class.active]="doc.starred" (click)="toggleStar(doc, $event)">
+                <span class="material-icons-round">{{ doc.starred ? 'star' : 'star_border' }}</span>
+              </button>
+              <button class="tbl-btn del" (click)="deleteDoc(doc, $event)">
+                <span class="material-icons-round">delete_outline</span>
+              </button>
+            </div>
+          </div>
+          <p class="gc-name" [title]="doc.name">{{ doc.name }}</p>
+          <p class="gc-meta">{{ doc.size }} &bull; {{ doc.modified }}</p>
+          <div class="gc-foot">
+            <span class="status-badge" [class]="doc.status">{{ doc.status }}</span>
+            <span class="gc-owner">{{ doc.owner }}</span>
+          </div>
+        </div>
+        <div class="empty-state" *ngIf="filteredDocs.length === 0">
+          <span class="material-icons-round">folder_open</span>
+          <p>No documents found</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Preview Panel -->
+    <div class="preview-panel" *ngIf="selectedDoc">
+      <div class="preview-header">
+        <h3>File Details</h3>
+        <button class="icon-btn" (click)="selectedId.set(null)">
+          <span class="material-icons-round">close</span>
+        </button>
+      </div>
+      <div class="preview-icon-wrap">
+        <div class="preview-icon" [style.background]="getTypeInfo(selectedDoc.type).bg">
+          <span class="material-icons-round" [style.color]="getTypeInfo(selectedDoc.type).color">
+            {{ getTypeInfo(selectedDoc.type).icon }}
+          </span>
+        </div>
+        <p class="preview-name">{{ selectedDoc.name }}</p>
+        <span class="status-badge" [class]="selectedDoc.status">{{ selectedDoc.status }}</span>
+      </div>
+      <div class="preview-meta">
+        <div class="meta-row"><span>Size</span><strong>{{ selectedDoc.size }}</strong></div>
+        <div class="meta-row"><span>Type</span><strong>{{ selectedDoc.type.toUpperCase() }}</strong></div>
+        <div class="meta-row"><span>Owner</span><strong>{{ selectedDoc.owner }}</strong></div>
+        <div class="meta-row"><span>Modified</span><strong>{{ selectedDoc.modified }}</strong></div>
+        <div class="meta-row"><span>Category</span><strong>{{ selectedDoc.category }}</strong></div>
+        <div class="meta-row"><span>Shared</span><strong>{{ selectedDoc.shared ? 'Yes' : 'No' }}</strong></div>
+      </div>
+      <div class="preview-tags">
+        <p class="tags-label">Tags</p>
+        <div class="tags-wrap">
+          <span *ngFor="let tag of selectedDoc.tags" class="tag-chip">#{{ tag }}</span>
+        </div>
+      </div>
+      <div class="preview-actions">
+        <button class="pa-btn primary"><span class="material-icons-round">download</span> Download</button>
+        <button class="pa-btn"><span class="material-icons-round">share</span> Share</button>
+        <button class="pa-btn danger" (click)="deleteDoc(selectedDoc, $event)">
+          <span class="material-icons-round">delete_outline</span> Delete
+        </button>
+      </div>
+    </div>
+
+  </div>
+</div>

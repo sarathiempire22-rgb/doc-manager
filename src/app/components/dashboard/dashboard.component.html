@@ -1,0 +1,129 @@
+<div class="dashboard">
+  <div class="page-head">
+    <div>
+      <h1 class="page-title">Dashboard</h1>
+      <p class="page-sub">Welcome back, Alex. Here's what's happening.</p>
+    </div>
+    <div class="head-actions">
+      <button class="btn-ghost">
+        <span class="material-icons-round">tune</span> Filter
+      </button>
+    </div>
+  </div>
+
+  <!-- Stat Cards -->
+  <div class="stat-grid">
+    <div *ngFor="let card of statCards; let i = index"
+         class="stat-card"
+         [style.animation-delay]="(i * 0.08) + 's'">
+      <div class="stat-icon" [style.background]="card.bg">
+        <span class="material-icons-round" [style.color]="card.color">{{ card.icon }}</span>
+      </div>
+      <div class="stat-info">
+        <p class="stat-label">{{ card.label }}</p>
+        <h2 class="stat-value">{{ card.getValue() }}</h2>
+      </div>
+      <div class="stat-trend up">
+        <span class="material-icons-round">trending_up</span>
+        <span>12%</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Documents -->
+  <section class="section">
+    <div class="section-head">
+      <h2 class="section-title">Recent Documents</h2>
+      <a routerLink="/documents" class="see-all">View all <span class="material-icons-round">arrow_forward</span></a>
+    </div>
+
+    <div class="doc-grid">
+      <div *ngFor="let doc of recent; let i = index"
+           class="doc-card"
+           [style.animation-delay]="(i * 0.06) + 's'">
+        <div class="doc-card-top">
+          <div class="doc-icon" [style.background]="getTypeInfo(doc.type).bg">
+            <span class="material-icons-round" [style.color]="getTypeInfo(doc.type).color">
+              {{ getTypeInfo(doc.type).icon }}
+            </span>
+          </div>
+          <div class="doc-card-actions">
+            <button class="icon-btn star-btn" [class.active]="doc.starred" (click)="toggleStar(doc, $event)">
+              <span class="material-icons-round">{{ doc.starred ? 'star' : 'star_border' }}</span>
+            </button>
+            <button class="icon-btn">
+              <span class="material-icons-round">more_vert</span>
+            </button>
+          </div>
+        </div>
+        <div class="doc-card-body">
+          <p class="doc-name" [title]="doc.name">{{ doc.name }}</p>
+          <p class="doc-meta">{{ doc.size }} &bull; {{ doc.modified }}</p>
+        </div>
+        <div class="doc-card-foot">
+          <span class="tag" *ngFor="let t of doc.tags.slice(0,2)">#{{ t }}</span>
+          <span class="doc-owner">{{ doc.owner }}</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Activity + File Types -->
+  <div class="bottom-grid">
+    <section class="section activity-section">
+      <div class="section-head">
+        <h2 class="section-title">Recent Activity</h2>
+      </div>
+      <div class="activity-list">
+        <div class="activity-item">
+          <div class="act-avatar">SK</div>
+          <div class="act-body">
+            <p><strong>Sarah K.</strong> shared <em>Product Roadmap H1 2025.ppt</em></p>
+            <span>2 hours ago</span>
+          </div>
+          <span class="act-badge share">Shared</span>
+        </div>
+        <div class="activity-item">
+          <div class="act-avatar you">AJ</div>
+          <div class="act-body">
+            <p><strong>You</strong> uploaded <em>Q4 Financial Report 2024.pdf</em></p>
+            <span>Yesterday</span>
+          </div>
+          <span class="act-badge upload">Uploaded</span>
+        </div>
+        <div class="activity-item">
+          <div class="act-avatar">HR</div>
+          <div class="act-body">
+            <p><strong>HR Dept</strong> updated <em>Employee Handbook v3.2.doc</em></p>
+            <span>3 days ago</span>
+          </div>
+          <span class="act-badge edit">Edited</span>
+        </div>
+        <div class="activity-item">
+          <div class="act-avatar">DS</div>
+          <div class="act-body">
+            <p><strong>Design</strong> uploaded <em>Brand Guidelines.pdf</em></p>
+            <span>2 weeks ago</span>
+          </div>
+          <span class="act-badge upload">Uploaded</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section type-section">
+      <div class="section-head">
+        <h2 class="section-title">File Types</h2>
+      </div>
+      <div class="type-list">
+        <div *ngFor="let t of fileTypes" class="type-row">
+          <span class="type-dot" [style.background]="t.color"></span>
+          <span class="type-label">{{ t.label }}</span>
+          <div class="type-bar-wrap">
+            <div class="type-bar" [style.width.%]="t.pct" [style.background]="t.color"></div>
+          </div>
+          <span class="type-pct">{{ t.pct }}%</span>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>

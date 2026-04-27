@@ -1,0 +1,77 @@
+<div class="modal-overlay" (click)="close.emit()">
+  <div class="modal" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>Upload Document</h2>
+      <button class="close-btn" (click)="close.emit()">
+        <span class="material-icons-round">close</span>
+      </button>
+    </div>
+
+    <div class="modal-body">
+      <!-- Drop Zone -->
+      <div class="drop-zone"
+           [class.dragging]="dragging()"
+           [class.has-file]="fileName"
+           (dragover)="onDragOver($event)"
+           (dragleave)="onDragLeave()"
+           (drop)="onDrop($event)"
+           *ngIf="!uploading() && !uploaded()">
+        <div class="dz-inner">
+          <div class="dz-icon">
+            <span class="material-icons-round">cloud_upload</span>
+          </div>
+          <p class="dz-title">Drag & drop your file here</p>
+          <p class="dz-sub">or click to browse from your device</p>
+          <label class="browse-btn">
+            Browse Files
+            <input type="file" (change)="onFileInput($event)" hidden />
+          </label>
+          <p class="dz-types">PDF, DOCX, XLSX, PPTX, PNG, ZIP up to 500MB</p>
+        </div>
+      </div>
+
+      <!-- Progress -->
+      <div class="upload-progress" *ngIf="uploading()">
+        <div class="up-icon">
+          <span class="material-icons-round spin">sync</span>
+        </div>
+        <p class="up-name">{{ fileName }}</p>
+        <div class="progress-track">
+          <div class="progress-fill" [style.width.%]="progress()"></div>
+        </div>
+        <p class="up-pct">{{ progress() }}%</p>
+      </div>
+
+      <!-- Success -->
+      <div class="upload-success" *ngIf="uploaded()">
+        <div class="success-icon">
+          <span class="material-icons-round">check_circle</span>
+        </div>
+        <p class="success-title">File uploaded successfully!</p>
+        <p class="success-name">{{ fileName }}</p>
+        <button class="change-btn" (click)="reset()">Upload a different file</button>
+      </div>
+
+      <!-- Metadata -->
+      <div class="meta-fields" *ngIf="uploaded()">
+        <div class="field">
+          <label>Category</label>
+          <select [(ngModel)]="category">
+            <option *ngFor="let c of categories" [value]="c">{{ c }}</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Tags <span class="hint">(comma separated)</span></label>
+          <input type="text" [(ngModel)]="tags" placeholder="e.g. finance, report, 2025" />
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn-cancel" (click)="close.emit()">Cancel</button>
+      <button class="btn-submit" [disabled]="!uploaded()" (click)="submit()">
+        <span class="material-icons-round">add</span> Add to Library
+      </button>
+    </div>
+  </div>
+</div>

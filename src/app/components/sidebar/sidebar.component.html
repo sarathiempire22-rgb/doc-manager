@@ -1,0 +1,49 @@
+<aside class="sidebar" [class.collapsed]="collapsed">
+  <div class="sidebar-top">
+    <div class="logo" *ngIf="!collapsed">
+      <span class="logo-mark material-icons-round">hub</span>
+      <span class="logo-name">DocVault</span>
+    </div>
+    <button class="collapse-btn" (click)="toggleSidebar.emit()" [title]="collapsed ? 'Expand' : 'Collapse'">
+      <span class="material-icons-round">{{ collapsed ? 'chevron_right' : 'chevron_left' }}</span>
+    </button>
+  </div>
+
+  <button class="upload-btn" (click)="uploadClick.emit()" [class.icon-only]="collapsed">
+    <span class="material-icons-round">add</span>
+    <span *ngIf="!collapsed">Upload File</span>
+  </button>
+
+  <nav class="nav-links">
+    <span class="section-label" *ngIf="!collapsed">MENU</span>
+    <a *ngFor="let item of nav"
+       [routerLink]="item.route"
+       routerLinkActive="active"
+       class="nav-link"
+       [title]="item.label">
+      <span class="material-icons-round">{{ item.icon }}</span>
+      <span class="link-label" *ngIf="!collapsed">{{ item.label }}</span>
+    </a>
+  </nav>
+
+  <div class="categories" *ngIf="!collapsed">
+    <span class="section-label">CATEGORIES</span>
+    <div *ngFor="let cat of docService.categories()" class="cat-row">
+      <span class="cat-dot" [style.background]="cat.color"></span>
+      <span class="cat-name">{{ cat.name }}</span>
+      <span class="cat-badge">{{ cat.count }}</span>
+    </div>
+  </div>
+
+  <div class="storage-widget" *ngIf="!collapsed">
+    <div class="storage-label">
+      <span class="material-icons-round">cloud</span>
+      <span>Storage</span>
+      <span class="storage-pct">{{ docService.stats().usedPercent }}%</span>
+    </div>
+    <div class="storage-track">
+      <div class="storage-fill" [style.width.%]="docService.stats().usedPercent"></div>
+    </div>
+    <p class="storage-info">{{ docService.stats().totalSize }} of 5 GB used</p>
+  </div>
+</aside>
